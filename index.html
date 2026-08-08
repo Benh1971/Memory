@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Memorize</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memorize">
+<meta name="theme-color" content="#1e213d">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB0UlEQVR42u3csQ3DMAxFQU4iwINkM4+QTV0GqeMuVeroUzrgTWBdJdGscTykn5VPIDgEh+AQHIJDcAgOwSE4BIcEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgO7YTj/br0DQ4g0qEUFogE4XDSXXwUGXxE4HC6vXzAAUcADufazgcccMABBxxwwAEHHIJDu+Pgwz0HHHDw4W2FD6+yfJBhEgwLA8aCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkMaVk2aG83FwUGyksICET81IeJ3SD7ggGM1HE7XX/ZkWN4CBxxwwAEHHHDAAQcccMDhnkNWTcqqSbk+hwMORKya5MOwDyVmBE2fCw7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwfGnzucnJyzm44gCAUoKjhYsECky+EjB0VTGnj6KDDjg4CMYxwIy4ICDDzjggAMOOOCAAw444HDPQQYccMDhbQUOr7Jw8GGewyQYFgaMBYfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH4BAcEhyCQ3AIDsEhOASH4BAcgkNwSHAIDsEhODSlGy5pT48JqbaIAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e213d'/><rect x='19' y='20' width='62' height='11' rx='5.5' fill='%23f5f3eb'/><rect x='19' y='42' width='62' height='11' rx='5.5' fill='%23f5f3eb'/><rect x='19' y='64' width='38' height='11' rx='5.5' fill='%237c8cff'/></svg>">
+<style>
+:root{
+  --bg:#faf9f6; --surface:#fff; --surface-2:#f1efe9; --line:#e2ded4;
+  --text:#22242e; --muted:#6f7183; --faint:#a3a5b4;
+  --accent:#4a55c7; --accent-soft:#e8eaff;
+  --good:#1f7a52; --warn:#a8621b; --danger:#b3261e;
+  --hint:#b9bcc9;
+  --fs:17px; --radius:14px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#14151f; --surface:#1d1f2c; --surface-2:#252838; --line:#31344a;
+    --text:#eceef6; --muted:#9a9db2; --faint:#6b6e85;
+    --accent:#8b97ff; --accent-soft:#262a4d;
+    --good:#5fd0a0; --warn:#e0a05a; --danger:#ff8a80;
+    --hint:#4d5168;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-size:var(--fs);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5; padding-top:var(--safe-t);
+  -webkit-font-smoothing:antialiased;
+}
+body[data-size="s"]{--fs:15px}
+body[data-size="l"]{--fs:20px}
+
+#app{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:1.45rem;margin:4px 0 2px;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:26px 0 10px;color:var(--muted);font-weight:600;
+   text-transform:uppercase;letter-spacing:.07em;font-size:.78rem}
+.sub{color:var(--muted);font-size:.86rem;margin:0 0 18px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+      padding:16px;margin-bottom:12px}
+.card.done{opacity:.5}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.06em;
+     text-transform:uppercase;padding:4px 9px;border-radius:99px;
+     background:var(--accent-soft);color:var(--accent);margin-bottom:10px}
+.tag.late{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.new{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.tag.bonus{background:var(--surface-2);color:var(--muted)}
+.ref{font-weight:650;margin-bottom:10px;font-size:.98rem}
+.ref .type{color:var(--faint);font-weight:400;font-size:.82rem;margin-left:6px}
+
+.passage{white-space:pre-wrap;word-break:break-word;font-size:1.06em;line-height:1.65;
+         padding:14px 0;margin:0;font-family:Georgia,"Iowan Old Style",serif;cursor:pointer}
+.passage .blank{display:inline-block;height:.72em;margin:0 .07em;
+  border-bottom:2px solid var(--hint);border-radius:1px}
+.passage.veiled{color:var(--faint);font-style:italic;font-family:inherit;font-size:.92em}
+
+.levelbar{display:flex;align-items:center;gap:8px;margin:6px 0 14px}
+.levelbar .name{flex:1;text-align:center;font-size:.76rem;color:var(--muted);
+                font-weight:600;letter-spacing:.03em}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:3px}
+.dots i{width:5px;height:5px;border-radius:99px;background:var(--line);display:block}
+.dots i.on{background:var(--accent)}
+
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;
+     padding:11px 14px;font-size:.9rem;font-weight:600;min-height:44px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{padding:7px 11px;min-height:36px;font-size:.82rem}
+.btn.icon{min-width:44px;padding:11px 0;text-align:center}
+.btn.wide{width:100%}
+.btn.danger{color:var(--danger)}
+.row{display:flex;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.row > .btn{flex:1}
+
+input[type=text],input[type=number],textarea,select{
+  width:100%;font:inherit;color:var(--text);background:var(--surface);
+  border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:12px}
+textarea{min-height:130px;resize:vertical;line-height:1.55}
+label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);
+      text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field{margin-bottom:4px}
+.hintline{font-size:.78rem;color:var(--faint);margin:-8px 0 14px}
+
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:saturate(180%) blur(18px);
+    -webkit-backdrop-filter:saturate(180%) blur(18px);
+    border-top:1px solid var(--line);padding-bottom:var(--safe-b);z-index:20}
+nav button{flex:1;background:none;border:0;padding:9px 2px 7px;
+           font-size:.63rem;font-weight:650;color:var(--faint);letter-spacing:.02em}
+nav button.on{color:var(--accent)}
+nav button .ic{display:block;font-size:1.22rem;line-height:1.25;margin-bottom:1px}
+
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:.92rem}
+.empty .big{font-size:2.2rem;display:block;margin-bottom:10px;opacity:.5}
+.banner{background:var(--accent-soft);border:1px solid transparent;color:var(--accent);
+        border-radius:12px;padding:12px 14px;font-size:.85rem;margin-bottom:14px;
+        display:flex;gap:10px;align-items:center}
+.banner .btn{padding:6px 10px;min-height:34px;font-size:.78rem;background:var(--surface)}
+.progress{font-size:.8rem;color:var(--muted);font-weight:600}
+
+.item{border-bottom:1px solid var(--line);padding:13px 0;display:flex;gap:12px;align-items:flex-start}
+.item:last-child{border-bottom:0}
+.item .body{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:.94rem;margin-bottom:3px}
+.item .m{font-size:.76rem;color:var(--faint);line-height:1.45}
+.item .preview{font-size:.83rem;color:var(--muted);overflow:hidden;
+               display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pill{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+      padding:3px 7px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.pill.active{background:var(--accent-soft);color:var(--accent)}
+.pill.retired{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+
+.seg{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:8px;
+            font-size:.82rem;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.13)}
+.done-state{text-align:center;padding:30px 16px;color:var(--good)}
+.done-state .big{font-size:2.6rem;display:block;margin-bottom:8px}
+.foot{color:var(--faint);font-size:.74rem;text-align:center;margin-top:26px;line-height:1.7}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+
+<script>
+"use strict";
+const VERSION = "1.0.0";
+const BUILD   = "2026-08-07";
+const KEY     = "memorize.v1";
+
+/* ---------------------------------------------------------------- storage */
+const DEFAULTS = {
+  version: 1,
+  settings: {
+    intervals: [1,3,7,15,30,90],
+    carryForwardDays: 3,
+    rolloverHour: 0,
+    defaultLevelNew: 0,
+    defaultLevelReview: 4,
+    archiveShuffle: true,
+    textSize: "m"
+  },
+  items: [],
+  meta: { lastExport: null, shuffle: null }
+};
+
+let db;
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return structuredClone(DEFAULTS);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULTS), ...parsed,
+      settings:{...DEFAULTS.settings, ...(parsed.settings||{})},
+      meta:{...DEFAULTS.meta, ...(parsed.meta||{})}
+    };
+  }catch(e){
+    alert("Saved data could not be read; starting fresh. Your old data is still in browser storage.");
+    return structuredClone(DEFAULTS);
+  }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert("Could not save — storage may be full."); }
+}
+const S = () => db.settings;
+
+/* ------------------------------------------------------------ date helpers */
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function today(){
+  const d = new Date();
+  if(S().rolloverHour > 0 && d.getHours() < S().rolloverHour) d.setDate(d.getDate()-1);
+  return ymd(d);
+}
+function addDays(s,n){
+  const [y,m,d] = s.split("-").map(Number);
+  return ymd(new Date(y, m-1, d+n));
+}
+function diffDays(a,b){          // b - a, in whole days
+  const [y1,m1,d1] = a.split("-").map(Number);
+  const [y2,m2,d2] = b.split("-").map(Number);
+  return Math.round((new Date(y2,m2-1,d2) - new Date(y1,m1-1,d1)) / 86400000);
+}
+function prettyDate(s){
+  const [y,m,d] = s.split("-").map(Number);
+  return new Date(y,m-1,d).toLocaleDateString(undefined,
+    {weekday:"long", month:"long", day:"numeric"});
+}
+
+/* ----------------------------------------------------------- deterministic */
+function hash(str){
+  let h = 2166136261 >>> 0;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed){                       // mulberry32
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+/* -------------------------------------------------------------- scheduling */
+function makeReviews(day0){
+  return S().intervals.map(off => ({
+    offset: off,
+    dueDate: addDays(day0, off),
+    expiresDate: addDays(day0, off + S().carryForwardDays),
+    completedAt: null,
+    result: null
+  }));
+}
+function startItem(item, day0){
+  item.day0 = day0 || today();
+  item.reviews = makeReviews(item.day0);
+  item.status = "active";
+  item.queuePosition = null;
+  item.day0DoneAt = null;
+}
+const isOpen = r => !r.completedAt && r.result !== "missed";
+
+/* Expire stale reviews, apply the collapse rule, retire finished items. */
+function reconcile(){
+  const t = today();
+  let touched = false;
+  for(const it of db.items){
+    if(it.status !== "active" || !it.reviews) continue;
+
+    // 1. expire anything past its carry-forward window
+    for(const r of it.reviews){
+      if(isOpen(r) && diffDays(r.dueDate, t) > S().carryForwardDays){
+        r.result = "missed"; touched = true;
+      }
+    }
+    // 2. collapse: if several reviews are due at once, keep only the latest
+    const due = it.reviews.filter(r => isOpen(r) && diffDays(r.dueDate, t) >= 0);
+    if(due.length > 1){
+      due.sort((a,b) => a.offset - b.offset);
+      for(let i=0;i<due.length-1;i++){ due[i].result = "missed"; touched = true; }
+    }
+    // 3. retire once every review is resolved
+    if(it.reviews.every(r => !isOpen(r))){
+      it.status = "retired";
+      it.retiredAt = t;
+      touched = true;
+    }
+  }
+  if(touched) save();
+}
+
+/* --------------------------------------------------------- today's session */
+function session(){
+  const t = today();
+  const cards = [];
+
+  for(const it of db.items){
+    if(it.status === "active" && it.day0 === t){
+      cards.push({kind:"new", item:it, late:0});
+      continue;
+    }
+    // an item retiring today still shows its final card for the rest of the day
+    const live = it.status === "active" || (it.status === "retired" && it.retiredAt === t);
+    if(!live || !it.reviews || !it.reviews.length) continue;
+
+    const r = it.reviews.find(r => isOpen(r) && diffDays(r.dueDate, t) >= 0)
+           || it.reviews.find(r => r.completedOn === t);
+    if(r) cards.push({kind:"review", item:it, review:r, late:diffDays(r.dueDate, t)});
+  }
+  cards.sort((a,b) =>
+    b.late - a.late || (a.kind==="new" ? -1 : 0) - (b.kind==="new" ? -1 : 0));
+
+  const shown = new Set(cards.map(c => c.item.id));
+  return {date:t, cards, bonus:bonusCard(t, shown)};
+}
+
+/* One archive card per day: stable for the day, least-recently-shown first. */
+function bonusCard(t, shown){
+  if(!S().archiveShuffle) return null;
+  const pool = db.items.filter(i => i.status === "retired" && !shown.has(i.id));
+  if(!pool.length) return null;
+
+  if(db.meta.shuffle && db.meta.shuffle.date === t){
+    const prev = pool.find(i => i.id === db.meta.shuffle.id);
+    if(prev) return prev;                       // already picked today — keep it stable
+  }
+  const stamp  = i => i.lastShuffledAt || "0000-00-00";   // never shown sorts first
+  const oldest = pool.reduce((m,i) => stamp(i) < m ? stamp(i) : m, "9999-99-99");
+  const stale  = pool.filter(i => stamp(i) === oldest);
+  const pick   = stale[Math.floor(rng(hash(t))() * stale.length)];
+
+  pick.lastShuffledAt = t;
+  db.meta.shuffle = {date:t, id:pick.id};
+  save();
+  return pick;
+}
+
+/* --------------------------------------------------------- difficulty view */
+const LEVELS = ["Full text","Light","Medium","First letters","Reference only"];
+const WORD_RE = /[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu;
+const esc = s => String(s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function tokenize(text){
+  const out = []; let last = 0, m;
+  WORD_RE.lastIndex = 0;
+  while((m = WORD_RE.exec(text))){
+    if(m.index > last) out.push({w:false, s:text.slice(last, m.index)});
+    out.push({w:true, s:m[0]});
+    last = m.index + m[0].length;
+  }
+  if(last < text.length) out.push({w:false, s:text.slice(last)});
+  return out;
+}
+/* Blanks are seeded from the item id, so toggling never reshuffles them. */
+function blankSet(item, toks, fraction){
+  const idx = toks.map((t,i) => t.w ? i : -1).filter(i => i >= 0);
+  if(!idx.length) return new Set();
+  const r = rng(hash(item.id));
+  const scored = idx.map(i => ({i, short: toks[i].s.length <= 3 ? 1 : 0, k: r()}));
+  scored.sort((a,b) => a.short - b.short || a.k - b.k);   // long words blanked first
+  const n = Math.max(1, Math.round(idx.length * fraction));
+  return new Set(scored.slice(0,n).map(o => o.i));
+}
+function renderPassage(item, level){
+  if(level >= 4) return null;
+  const toks = tokenize(item.text);
+  const blanks = level===1 ? blankSet(item, toks, .25)
+               : level===2 ? blankSet(item, toks, .50)
+               : new Set();
+  // blanks are ruled underlines scaled to word length — the length cue without the clutter
+  const rule = n => n <= 0 ? "" : `<span class="blank" style="width:${(n*0.46).toFixed(2)}em"></span>`;
+  return toks.map((tk,i) => {
+    if(!tk.w) return esc(tk.s);
+    if(level === 3) return esc(tk.s[0]) + rule(tk.s.length - 1);
+    if(blanks.has(i)) return rule(tk.s.length);
+    return esc(tk.s);
+  }).join("");
+}
+
+/* ------------------------------------------------------------------- state */
+let view = "today";
+const levelOf = {};      // cardKey -> level (transient, never persisted)
+let queueBulk = false;
+let libFilter = "all";
+
+const label = it => it.reference || it.text.trim().split(/\s+/).slice(0,4).join(" ") + "…";
+
+/* -------------------------------------------------------------------- view */
+function render(){
+  reconcile();
+  const app = document.getElementById("app");
+  app.innerHTML = ({today:viewToday, add:viewAdd, queue:viewQueue,
+                    library:viewLibrary, settings:viewSettings})[view]();
+  renderNav();
+  window.scrollTo(0,0);
+}
+function renderNav(){
+  const tabs = [["today","☀︎","Today"],["add","＋","Add"],["queue","≡","Queue"],
+                ["library","▤","Library"],["settings","⚙","Settings"]];
+  document.getElementById("nav").innerHTML = tabs.map(([k,ic,t]) =>
+    `<button class="${view===k?"on":""}" onclick="go('${k}')">
+       <span class="ic">${ic}</span>${t}</button>`).join("");
+}
+function go(v){ view = v; render(); }
+
+/* ------------------------------------------------------------- today view */
+function viewToday(){
+  const s = session();
+  const total = s.cards.length;
+  const done  = s.cards.filter(c =>
+    c.kind === "new" ? c.item.day0DoneAt : c.review.completedAt).length;
+
+  let h = `<h1>Today</h1><p class="sub">${prettyDate(s.date)}</p>`;
+  h += backupBanner();
+
+  if(!total){
+    h += `<div class="empty"><span class="big">✎</span>
+      Nothing scheduled today.<br>Add something to memorize.</div>
+      <button class="btn primary wide" onclick="go('add')">Add an item</button>`;
+  }else{
+    h += `<h2>Session <span class="progress">· ${done} of ${total} done</span></h2>`;
+    const late = s.cards.filter(c => c.late > 0);
+    const now  = s.cards.filter(c => !(c.late > 0));
+    if(late.length){
+      h += `<h2 style="color:var(--warn)">Overdue</h2>` + late.map(card).join("");
+    }
+    h += now.map(card).join("");
+    if(done === total) h += `<div class="done-state"><span class="big">✓</span>
+      <strong>Session complete.</strong></div>`;
+  }
+  if(s.bonus) h += `<h2>From the archive</h2>` + card({kind:"bonus", item:s.bonus});
+  return h;
+}
+function backupBanner(){
+  const last = db.meta.lastExport;
+  if(!db.items.length) return "";
+  if(last && diffDays(last, today()) < 30) return "";
+  return `<div class="banner"><span style="flex:1">
+    ${last ? "It's been over 30 days since your last backup." : "Back up your collection — data lives only on this device."}
+    </span><button class="btn" onclick="exportData()">Back up</button></div>`;
+}
+
+function card(c){
+  const it = c.item;
+  const key = c.kind + ":" + it.id;
+  const isNew = c.kind === "new";
+  const isBonus = c.kind === "bonus";
+  const complete = isNew ? !!it.day0DoneAt : (c.review && c.review.completedAt);
+
+  if(!(key in levelOf))
+    levelOf[key] = isNew ? S().defaultLevelNew
+                 : isBonus ? 4 : S().defaultLevelReview;
+  const lv = levelOf[key];
+
+  const tag = isNew   ? `<span class="tag new">Memorize today · Day 0</span>`
+            : isBonus ? `<span class="tag bonus">Bonus · retired</span>`
+            : c.late > 0
+              ? `<span class="tag late">Day ${c.review.offset} review · ${c.late} day${c.late>1?"s":""} late</span>`
+              : `<span class="tag">Day ${c.review.offset} review</span>`;
+
+  const body = renderPassage(it, lv);
+  const passage = body === null
+    ? `<p class="passage veiled" onclick="setLevel('${key}',3)">Recall it, then tap for a hint.</p>`
+    : `<p class="passage" onclick="setLevel('${key}',0)">${body}</p>`;
+
+  // more filled dots = harder
+  const dots = LEVELS.map((_,i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("");
+
+  let actions = "";
+  if(complete){
+    actions = `<div class="row"><button class="btn ghost sm"
+      onclick="undo('${it.id}','${c.kind}')">Undo</button></div>`;
+  }else if(isNew){
+    actions = `<div class="row"><button class="btn primary"
+      onclick="markDay0('${it.id}')">Memorized</button></div>`;
+  }else if(isBonus){
+    actions = `<div class="row">
+      <button class="btn" onclick="restart('${it.id}')">Restart this</button></div>`;
+  }else{
+    actions = `<div class="row">
+      <button class="btn primary" onclick="mark('${it.id}',${c.review.offset},'got_it')">Got it</button>
+      <button class="btn" onclick="mark('${it.id}',${c.review.offset},'needs_work')">Needs work</button>
+      </div>`;
+  }
+
+  return `<div class="card ${complete?"done":""}">
+    ${tag}
+    <div class="ref">${esc(label(it))}${it.type?`<span class="type">${esc(it.type)}</span>`:""}</div>
+    ${passage}
+    <div class="levelbar">
+      <button class="btn sm icon" onclick="step('${key}',-1)" ${lv===0?"disabled style=opacity:.35":""}>−</button>
+      <span class="name">${LEVELS[lv]}<span class="dots">${dots}</span></span>
+      <button class="btn sm icon" onclick="step('${key}',1)" ${lv===4?"disabled style=opacity:.35":""}>+</button>
+    </div>
+    ${actions}
+  </div>`;
+}
+function step(key, d){
+  levelOf[key] = Math.max(0, Math.min(4, levelOf[key] + d));
+  render();
+}
+function setLevel(key, lv){ levelOf[key] = lv; render(); }
+
+function mark(id, offset, result){
+  const it = db.items.find(i => i.id === id);
+  const r  = it.reviews.find(r => r.offset === offset);
+  r.completedAt = new Date().toISOString();
+  r.completedOn = today();          // local date, for same-day session display
+  r.result = result;
+  save(); render();
+}
+function markDay0(id){
+  const it = db.items.find(i => i.id === id);
+  it.day0DoneAt = new Date().toISOString();
+  save(); render();
+}
+function undo(id, kind){
+  const it = db.items.find(i => i.id === id);
+  if(kind === "new"){ it.day0DoneAt = null; }
+  else{
+    const done = it.reviews.filter(r => r.completedAt);
+    if(done.length){
+      const r = done[done.length-1];
+      r.completedAt = null; r.completedOn = null; r.result = null;
+    }
+    if(it.status === "retired"){ it.status = "active"; it.retiredAt = null; }
+  }
+  save(); render();
+}
+function restart(id){
+  const it = db.items.find(i => i.id === id);
+  if(!confirm(`Restart "${label(it)}"?\n\nDay 0 becomes today and the full schedule runs again.`)) return;
+  startItem(it, today());
+  save(); go("today");
+}
+
+/* --------------------------------------------------------------- add view */
+function viewAdd(){
+  return `<h1>Add</h1><p class="sub">Start it today, or park it in the queue.</p>
+  <div class="seg">
+    <button class="${!queueBulk?"on":""}" onclick="queueBulk=false;render()">Single</button>
+    <button class="${queueBulk?"on":""}" onclick="queueBulk=true;render()">Bulk paste</button>
+  </div>` + (queueBulk ? `
+    <div class="field"><label>Paste several passages</label>
+      <textarea id="bulk" placeholder="Separate each passage with a blank line."></textarea></div>
+    <p class="hintline">Split on blank lines. Each becomes a queue item; add references later.</p>
+    <button class="btn primary wide" onclick="saveBulk()">Add all to queue</button>
+  ` : `
+    <div class="field"><label>Text</label>
+      <textarea id="f-text" placeholder="The Lord is my shepherd; I shall not want."></textarea></div>
+    <p class="hintline">Line breaks are preserved — paste poetry as it should look.</p>
+    <div class="field"><label>Reference</label>
+      <input type="text" id="f-ref" placeholder="Psalm 23:1"></div>
+    <div class="field"><label>Type</label>
+      <select id="f-type">
+        <option value="">—</option><option>verse</option><option>poem</option>
+        <option>quote</option><option>phrase</option><option>other</option>
+      </select></div>
+    <div class="field"><label>Notes</label>
+      <input type="text" id="f-notes" placeholder="Optional"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" onclick="saveItem(true)">Start today</button>
+      <button class="btn" onclick="saveItem(false)">Add to queue</button>
+    </div>`);
+}
+function readForm(){
+  const text = document.getElementById("f-text").value.trim();
+  if(!text){ alert("Add some text first."); return null; }
+  return {
+    id: uid(), text,
+    reference: document.getElementById("f-ref").value.trim(),
+    type: document.getElementById("f-type").value,
+    notes: document.getElementById("f-notes").value.trim(),
+    createdAt: new Date().toISOString(),
+    day0: null, queuePosition: null, reviews: [],
+    status: "queued", retiredAt: null, lastShuffledAt: null, day0DoneAt: null
+  };
+}
+function saveItem(startNow){
+  const it = readForm(); if(!it) return;
+  if(startNow){
+    const t = today();
+    const existing = db.items.find(i => i.status === "active" && i.day0 === t);
+    if(existing && !confirm(`You already have a new item for today ("${label(existing)}").\n\nAdd another anyway?`)) return;
+    startItem(it, t);
+  }else{
+    it.queuePosition = db.items.filter(i => i.status === "queued").length;
+  }
+  db.items.push(it); save();
+  go(startNow ? "today" : "queue");
+}
+function saveBulk(){
+  const raw = document.getElementById("bulk").value;
+  const chunks = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  if(!chunks.length){ alert("Nothing to add."); return; }
+  let pos = db.items.filter(i => i.status === "queued").length;
+  for(const text of chunks){
+    db.items.push({
+      id: uid(), text, reference: "", type: "", notes: "",
+      createdAt: new Date().toISOString(), day0: null, queuePosition: pos++,
+      reviews: [], status: "queued", retiredAt: null,
+      lastShuffledAt: null, day0DoneAt: null
+    });
+  }
+  save(); queueBulk = false; go("queue");
+}
+
+/* ------------------------------------------------------------- queue view */
+function viewQueue(){
+  const q = db.items.filter(i => i.status === "queued")
+                    .sort((a,b) => a.queuePosition - b.queuePosition);
+  let h = `<h1>Queue</h1><p class="sub">${q.length} waiting. Pull one in whenever you're ready.</p>`;
+  if(!q.length) return h + `<div class="empty"><span class="big">≡</span>
+    Queue is empty.<br>Park anything inspiring here for later.</div>
+    <button class="btn primary wide" onclick="go('add')">Add an item</button>`;
+
+  h += `<div class="card">` + q.map((it,i) => `
+    <div class="item">
+      <div class="body">
+        <div class="t">${esc(label(it))}</div>
+        <div class="preview">${esc(it.text.slice(0,120))}</div>
+        <div class="row wrap" style="margin-top:9px">
+          <button class="btn sm" onclick="promote('${it.id}')">Start today</button>
+          <button class="btn sm ghost" onclick="moveQ('${it.id}',-1)" ${i===0?"disabled style=opacity:.3":""}>↑</button>
+          <button class="btn sm ghost" onclick="moveQ('${it.id}',1)" ${i===q.length-1?"disabled style=opacity:.3":""}>↓</button>
+          <button class="btn sm ghost danger" onclick="del('${it.id}')">Delete</button>
+        </div>
+      </div>
+    </div>`).join("") + `</div>`;
+  return h;
+}
+function promote(id){
+  const it = db.items.find(i => i.id === id);
+  const t = today();
+  const existing = db.items.find(i => i.status === "active" && i.day0 === t);
+  if(existing && !confirm(`You already have a new item for today ("${label(existing)}").\n\nStart this one as well?`)) return;
+  startItem(it, t);
+  resequence(); save(); go("today");
+}
+function moveQ(id, d){
+  const q = db.items.filter(i => i.status === "queued")
+                    .sort((a,b) => a.queuePosition - b.queuePosition);
+  const i = q.findIndex(x => x.id === id);
+  const j = i + d;
+  if(j < 0 || j >= q.length) return;
+  [q[i].queuePosition, q[j].queuePosition] = [q[j].queuePosition, q[i].queuePosition];
+  save(); render();
+}
+function resequence(){
+  db.items.filter(i => i.status === "queued")
+    .sort((a,b) => a.queuePosition - b.queuePosition)
+    .forEach((it,i) => it.queuePosition = i);
+}
+function del(id){
+  const it = db.items.find(i => i.id === id);
+  if(!confirm(`Delete "${label(it)}"?\n\nThis cannot be undone.`)) return;
+  db.items = db.items.filter(i => i.id !== id);
+  resequence(); save(); render();
+}
+
+/* ----------------------------------------------------------- library view */
+function viewLibrary(){
+  let list = db.items.slice();
+  if(libFilter !== "all") list = list.filter(i => i.status === libFilter);
+  const term = (document.getElementById("q")||{}).value;
+
+  let h = `<h1>Library</h1><p class="sub">${db.items.length} item${db.items.length===1?"":"s"} total.</p>
+  <input type="text" id="q" placeholder="Search text or reference…" oninput="renderLib()" value="${term?esc(term):""}">
+  <div class="seg">
+    ${["all","active","queued","retired"].map(f =>
+      `<button class="${libFilter===f?"on":""}" onclick="libFilter='${f}';render()">
+        ${f[0].toUpperCase()+f.slice(1)}</button>`).join("")}
+  </div><div id="libList">${libList(list, term)}</div>`;
+  return h;
+}
+function renderLib(){
+  const term = document.getElementById("q").value;
+  let list = db.items.slice();
+  if(libFilter !== "all") list = list.filter(i => i.status === libFilter);
+  document.getElementById("libList").innerHTML = libList(list, term);
+}
+function libList(list, term){
+  if(term){
+    const q = term.toLowerCase();
+    list = list.filter(i =>
+      i.text.toLowerCase().includes(q) || (i.reference||"").toLowerCase().includes(q));
+  }
+  if(!list.length) return `<div class="empty">Nothing here.</div>`;
+  return `<div class="card">` + list.map(it => {
+    const next = it.reviews && it.reviews.find(isOpen);
+    const done = it.reviews ? it.reviews.filter(r => r.completedAt).length : 0;
+    const meta = it.status === "queued" ? "In queue"
+      : it.status === "retired" ? `Retired ${it.retiredAt||""} · ${done}/${S().intervals.length} reviewed`
+      : `Day 0: ${it.day0} · ${done}/${it.reviews.length} reviewed` +
+        (next ? ` · next ${next.dueDate}` : "");
+    return `<div class="item">
+      <div class="body">
+        <div class="t">${esc(label(it))}</div>
+        <div class="preview">${esc(it.text.slice(0,120))}</div>
+        <div class="m" style="margin-top:5px">${esc(meta)}</div>
+        <div class="row wrap" style="margin-top:9px">
+          ${it.status !== "queued" ? `<button class="btn sm ghost" onclick="restart('${it.id}')">Restart</button>` : ""}
+          ${it.status === "queued" ? `<button class="btn sm" onclick="promote('${it.id}')">Start today</button>` : ""}
+          <button class="btn sm ghost danger" onclick="del('${it.id}')">Delete</button>
+        </div>
+      </div>
+      <span class="pill ${it.status}">${it.status}</span>
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+/* ---------------------------------------------------------- settings view */
+function viewSettings(){
+  const s = S();
+  return `<h1>Settings</h1><p class="sub">Version ${VERSION} · built ${BUILD}</p>
+
+  <h2>Backup</h2>
+  <p class="hintline" style="margin-top:0">Your data lives only in this browser. Export regularly.</p>
+  <div class="row"><button class="btn primary" onclick="exportData()">Export</button>
+    <button class="btn" onclick="document.getElementById('imp').click()">Import</button></div>
+  <input type="file" id="imp" accept="application/json,.json" class="sr" onchange="importData(this)">
+  <p class="hintline" style="margin-top:10px">Last export: ${s0(db.meta.lastExport)}</p>
+
+  <h2>Reading</h2>
+  <label>Text size</label>
+  <div class="seg">${["s","m","l"].map(z =>
+    `<button class="${s.textSize===z?"on":""}" onclick="setSize('${z}')">
+      ${({s:"Small",m:"Medium",l:"Large"})[z]}</button>`).join("")}</div>
+
+  <h2>Schedule</h2>
+  <div class="field"><label>Review intervals (days after Day 0)</label>
+    <input type="text" id="s-int" value="${s.intervals.join(", ")}"></div>
+  <div class="field"><label>Carry overdue reviews forward (days)</label>
+    <input type="number" id="s-carry" min="0" max="30" value="${s.carryForwardDays}"></div>
+  <div class="field"><label>Day rolls over at (hour, 0–23)</label>
+    <input type="number" id="s-roll" min="0" max="23" value="${s.rolloverHour}"></div>
+  <p class="hintline">Changing intervals affects new items only; items already running keep their schedule.</p>
+
+  <h2>Cards</h2>
+  <div class="field"><label>New items open at</label>
+    ${levelSelect("s-lnew", s.defaultLevelNew)}</div>
+  <div class="field"><label>Reviews open at</label>
+    ${levelSelect("s-lrev", s.defaultLevelReview)}</div>
+  <div class="field"><label>Archive shuffle</label>
+    <select id="s-shuf">
+      <option value="1" ${s.archiveShuffle?"selected":""}>On — one bonus card daily</option>
+      <option value="0" ${!s.archiveShuffle?"selected":""}>Off</option>
+    </select></div>
+
+  <button class="btn primary wide" onclick="saveSettings()">Save settings</button>
+
+  <h2>Danger zone</h2>
+  <button class="btn wide danger" onclick="wipe()">Erase everything</button>
+
+  <p class="foot">Data is stored on this device only.<br>
+  Keep this app on your Home Screen so iOS doesn't clear it.</p>`;
+}
+const s0 = d => d ? d : "never";
+function levelSelect(id, val){
+  return `<select id="${id}">${LEVELS.map((n,i) =>
+    `<option value="${i}" ${i===val?"selected":""}>${i} · ${n}</option>`).join("")}</select>`;
+}
+function setSize(z){ S().textSize = z; save(); applySize(); render(); }
+function applySize(){ document.body.dataset.size = S().textSize; }
+
+function saveSettings(){
+  const ints = document.getElementById("s-int").value
+    .split(/[,\s]+/).map(Number).filter(n => Number.isFinite(n) && n > 0);
+  if(!ints.length){ alert("Enter at least one interval, e.g. 1, 3, 7, 15, 30, 90"); return; }
+  const s = S();
+  s.intervals = [...new Set(ints)].sort((a,b) => a-b);
+  s.carryForwardDays = Math.max(0, Math.min(30, +document.getElementById("s-carry").value || 0));
+  s.rolloverHour     = Math.max(0, Math.min(23, +document.getElementById("s-roll").value || 0));
+  s.defaultLevelNew  = +document.getElementById("s-lnew").value;
+  s.defaultLevelReview = +document.getElementById("s-lrev").value;
+  s.archiveShuffle   = document.getElementById("s-shuf").value === "1";
+  save();
+  alert("Settings saved.");
+  render();
+}
+function wipe(){
+  if(!confirm("Erase every item and setting?\n\nThis cannot be undone. Export a backup first if unsure.")) return;
+  if(!confirm("Really erase everything?")) return;
+  db = structuredClone(DEFAULTS);
+  save(); applySize(); go("today");
+}
+
+/* --------------------------------------------------------- export/ import */
+async function exportData(){
+  const name = `memorize-backup-${today()}.json`;
+  const text = JSON.stringify(db, null, 2);
+  const blob = new Blob([text], {type:"application/json"});
+  try{
+    const file = new File([blob], name, {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:"Memorize backup"});
+      db.meta.lastExport = today(); save(); render();
+      return;
+    }
+  }catch(e){
+    if(e && e.name === "AbortError") return;      // user cancelled the share sheet
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+  db.meta.lastExport = today(); save(); render();
+}
+function importData(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let incoming;
+    try{ incoming = JSON.parse(reader.result); }
+    catch(e){ alert("That file isn't valid JSON."); return; }
+    if(!incoming || !Array.isArray(incoming.items)){
+      alert("That doesn't look like a Memorize backup."); return;
+    }
+    const n = incoming.items.length;
+    const merge = confirm(
+      `Backup contains ${n} item${n===1?"":"s"}.\n\n` +
+      `OK  = Merge into your current ${db.items.length}\n` +
+      `Cancel = Replace everything`);
+    if(merge){
+      const have = new Set(db.items.map(i => i.id));
+      incoming.items.filter(i => !have.has(i.id)).forEach(i => db.items.push(i));
+      resequence();
+    }else{
+      if(!confirm("Replace all current data? This cannot be undone.")) return;
+      db = {...structuredClone(DEFAULTS), ...incoming,
+            settings:{...DEFAULTS.settings, ...(incoming.settings||{})},
+            meta:{...DEFAULTS.meta, ...(incoming.meta||{})}};
+    }
+    save(); applySize(); go("library");
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+/* -------------------------------------------------------------------- boot */
+db = load();
+applySize();
+render();
+document.addEventListener("visibilitychange", () => { if(!document.hidden) render(); });
+</script>
+</body>
+</html>
